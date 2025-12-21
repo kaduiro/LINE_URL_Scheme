@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LINE カスタム URL スキーム検証システム - PC 版 LINE アプリへのディープリンク機能を検証">
+    <meta name="keywords" content="LINE, URL スキーム, カスタム URL, ディープリンク, line://">
+    <title>LINE カスタム URL スキーム検証システム</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <h1>LINE カスタム URL スキーム検証システム</h1>
+                <p>PC 版 LINE アプリへのディープリンク機能を検証</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- LINE URL Scheme Links Section -->
+            <section class="main-content__section">
+                <h2>LINE URL スキーム検証</h2>
+                <p>以下のリンクをクリックして、PC 版 LINE アプリへの遷移を検証してください。</p>
+
+                <!-- Test Case 1: Basic LINE App Launch -->
+                <div class="card">
+                    <div class="card__header">
+                        <h3 class="card__title">テストケース 1: LINE アプリ起動</h3>
+                        <p class="card__description">基本的な LINE アプリの起動をテストします。</p>
+                    </div>
+                    <div class="card__body">
+                        <p>このリンクをクリックすると、PC 版 LINE アプリが起動します。</p>
+                        <div class="card__url">line://</div>
+                    </div>
+                    <div class="card__footer">
+                        <a href="line://" class="btn btn-primary line-link" data-scheme-type="basic-launch">
+                            LINE アプリを起動
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Test Case 2: Message Send -->
+                <div class="card">
+                    <div class="card__header">
+                        <h3 class="card__title">テストケース 2: メッセージ送信</h3>
+                        <p class="card__description">メッセージ送信画面を開きます。</p>
+                    </div>
+                    <div class="card__body">
+                        <p>このリンクをクリックすると、LINE アプリのメッセージ送信画面が開きます。</p>
+                        <div class="card__url">line://msg/text/こんにちは！テストメッセージです。</div>
+                    </div>
+                    <div class="card__footer">
+                        <a href="line://msg/text/こんにちは！テストメッセージです。" class="btn btn-primary line-link" data-scheme-type="message-send">
+                            メッセージ送信画面を開く
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Test Case 3: Friend Add -->
+                <div class="card">
+                    <div class="card__header">
+                        <h3 class="card__title">テストケース 3: 友だち追加</h3>
+                        <p class="card__description">友だち追加画面を開きます（ユーザーIDが必要です）。</p>
+                    </div>
+                    <div class="card__body">
+                        <p>このリンクをクリックすると、LINE アプリの友だち追加画面が開きます。実際のユーザーIDに置き換えて使用してください。</p>
+                        <div class="card__url">line://ti/p/（ユーザーID）</div>
+                    </div>
+                    <div class="card__footer">
+                        <a href="line://ti/p/" class="btn btn-primary line-link" data-scheme-type="friend-add">
+                            友だち追加画面を開く（例）
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Guidance Section -->
+            <section class="main-content__section">
+                <h2>事前準備とガイダンス</h2>
+
+                <!-- Prerequisites Alert -->
+                <div class="alert alert-info">
+                    <div class="alert__icon"></div>
+                    <div class="alert__content">
+                        <div class="alert__title">事前準備</div>
+                        <p class="alert__message">
+                            PC 版 LINE アプリケーションがインストールされている必要があります。
+                            まだインストールしていない場合は、<a href="https://line.me/ja/download" target="_blank" rel="noopener noreferrer">LINE 公式サイト</a>からダウンロードしてください。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Browser Dialog Alert -->
+                <div class="alert alert-warning">
+                    <div class="alert__icon"></div>
+                    <div class="alert__content">
+                        <div class="alert__title">ブラウザの確認ダイアログについて</div>
+                        <p class="alert__message">
+                            リンクをクリックすると、ブラウザによっては外部アプリケーション（LINE）を起動するかどうかの確認ダイアログが表示されます。
+                            これはセキュリティ上の正常な動作です。「開く」または「許可」を選択してください。
+                        </p>
+                        <p class="alert__message">
+                            <strong>Chrome:</strong> 「このサイトで LINE を開こうとしています」という確認ダイアログが表示されます。<br>
+                            <strong>Firefox:</strong> 外部アプリケーション起動の確認プロンプトが表示されます。<br>
+                            <strong>Edge:</strong> Windows の既定アプリ設定に依存します。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Troubleshooting Section -->
+                <div class="card">
+                    <div class="card__header">
+                        <h3 class="card__title">トラブルシューティング</h3>
+                    </div>
+                    <div class="card__body">
+                        <h4>LINE アプリが起動しない場合</h4>
+                        <ul style="list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem;">
+                            <li>PC 版 LINE アプリがインストールされているか確認してください</li>
+                            <li>LINE アプリが最新バージョンか確認してください</li>
+                            <li>ブラウザの設定で外部アプリケーションの起動が許可されているか確認してください</li>
+                            <li>別のブラウザで試してみてください</li>
+                        </ul>
+
+                        <h4>エラーメッセージが表示される場合</h4>
+                        <ul style="list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem;">
+                            <li>ブラウザの開発者ツール（F12）を開き、コンソールタブでエラー内容を確認してください</li>
+                            <li>ブラウザのセキュリティ設定を確認してください</li>
+                            <li>ページを再読み込みしてみてください</li>
+                        </ul>
+
+                        <h4>URL スキーム形式エラー</h4>
+                        <p>URL スキームの形式が正しくない場合、LINE アプリが起動してもエラー画面が表示される可能性があります。URL の形式を確認してください。</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__links">
+                <a href="https://developers.line.biz/ja/docs/messaging-api/using-line-url-scheme/" target="_blank" rel="noopener noreferrer">
+                    LINE Developer Docs - URL Scheme
+                </a>
+                <a href="https://line.me/ja/" target="_blank" rel="noopener noreferrer">
+                    LINE 公式サイト
+                </a>
+            </div>
+            <div class="footer__copyright">
+                <p>&copy; 2025 LINE カスタム URL スキーム検証システム - 検証目的で作成</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
+
