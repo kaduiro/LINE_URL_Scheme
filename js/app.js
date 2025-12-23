@@ -19,36 +19,7 @@ function initializeApp() {
     
     // 各機能を初期化
     checkEnvironment();
-    initializeLinkTracking();
-    initializeFallbackHandling();
-}
-
-/**
- * リンククリック時のトラッキング機能を初期化
- */
-function initializeLinkTracking() {
-    // 全ての .line-link クラスを持つ要素を取得
-    const lineLinks = document.querySelectorAll('.line-link');
-    
-    console.log(`LINE リンクを ${lineLinks.length} 個検出しました`);
-    
-    // 各リンクにクリックイベントリスナーを追加
-    lineLinks.forEach(function(link) {
-        link.addEventListener('click', function(event) {
-            const schemeType = link.getAttribute('data-scheme-type') || 'unknown';
-            const url = link.getAttribute('href') || '';
-            
-            // クリック情報をログに出力
-            console.log('LINE URL スキームリンクがクリックされました:', {
-                schemeType: schemeType,
-                url: url,
-                timestamp: new Date().toISOString()
-            });
-            
-            // クリックされた URL スキームの種類を記録
-            trackLinkClick(schemeType, url);
-        });
-    });
+    initializeLinkHandlers();
 }
 
 /**
@@ -56,8 +27,7 @@ function initializeLinkTracking() {
  * @param {string} schemeType - URL スキームの種類
  * @param {string} url - クリックされた URL
  */
-function trackLinkClick(schemeType, url) {
-    // コンソールに記録（将来的にはサーバーに送信することも可能）
+function trackLinkClickAsync(schemeType, url) {
     console.log('トラッキング:', {
         type: schemeType,
         url: url,
@@ -65,66 +35,124 @@ function trackLinkClick(schemeType, url) {
         timestamp: new Date().toISOString()
     });
     
-    // ローカルストレージに記録（オプション）
-    try {
-        const clickHistory = JSON.parse(localStorage.getItem('lineLinkClicks') || '[]');
-        clickHistory.push({
-            schemeType: schemeType,
-            url: url,
-            timestamp: new Date().toISOString()
-        });
-        // 最新100件のみ保持
-        if (clickHistory.length > 100) {
-            clickHistory.shift();
+    setTimeout(function() {
+        try {
+            const clickHistory = JSON.parse(localStorage.getItem('lineLinkClicks') || '[]');
+            clickHistory.push({
+                schemeType: schemeType,
+                url: url,
+                timestamp: new Date().toISOString()
+            });
+            // 最新50件のみ保持
+            if (clickHistory.length > 50) {
+                clickHistory.splice(0, clickHistory.length - 50);
+            }
+            localStorage.setItem('lineLinkClicks', JSON.stringify(clickHistory));
+        } catch (e) {
+            console.warn('ローカルストレージへの記録に失敗しました:', e);
         }
-        localStorage.setItem('lineLinkClicks', JSON.stringify(clickHistory));
-    } catch (e) {
-        console.warn('ローカルストレージへの記録に失敗しました:', e);
-    }
+    }, 0);
 }
 
 /**
- * フォールバック処理を初期化
+ * プログレスインジケーターを表示
+ * @param {string} message - 表示メッセージ
+ * @returns {HTMLElement} indicator 要素
  */
-function initializeFallbackHandling() {
+function showProgressIndicator(message) {
+    const indicator = document.createElement('div');
+    indicator.className = 'progress-indicator';
+    indicator.innerHTML = `
+        <div class="progress-bar"></div>
+        <div class="progress-message">${message}</div>
+    `;
+    document.body.appendChild(indicator);
+    return indicator;
+}
+
+/**
+ * プログレスインジケーターを非表示
+ * @param {HTMLElement} indicator - 対象インジケーター
+ */
+function hideProgressIndicator(indicator) {
+    if (!indicator || !indicator.parentNode) return;
+    
+    indicator.style.transition = 'opacity 0.3s ease-out';
+    indicator.style.opacity = '0';
+    
+    setTimeout(function() {
+        if (indicator.parentNode) {
+            indicator.remove();
+        }
+    }, 300);
+}
+
+/**
+ * ボタンのローディング状態を表示
+ * @param {HTMLElement} element - 対象ボタン
+ * @returns {Function} resetLoading - ローディング解除関数
+ */
+function showLoadingState(element) {
+    if (!element) return function() {};
+    
+    const originalText = element.textContent;
+    element.dataset.originalText = originalText;
+    element.classList.add('btn--loading');
+    element.setAttribute('disabled', 'true');
+    element.innerHTML = '<span class="spinner"></span>LINEを起動中...';
+    
+    const indicator = showProgressIndicator('LINEアプリを起動しています...');
+    
+    const resetLoading = function() {
+        element.classList.remove('btn--loading');
+        element.removeAttribute('disabled');
+        element.innerHTML = element.dataset.originalText || originalText;
+        hideProgressIndicator(indicator);
+    };
+    
+    // LINE 起動時の blur で自動リセット
+    window.addEventListener('blur', resetLoading, { once: true });
+    
+    return resetLoading;
+}
+
+/**
+ * リンクハンドラを統合して初期化
+ */
+function initializeLinkHandlers() {
     const lineLinks = document.querySelectorAll('.line-link');
     const FALLBACK_TIMEOUT = 3000; // 3秒
     
+    console.log(`LINE リンクを ${lineLinks.length} 個検出しました`);
+    
     lineLinks.forEach(function(link) {
-        let fallbackTimer = null;
-        let pageBlurred = false;
-        
         link.addEventListener('click', function(event) {
-            // タイマーをリセット
-            if (fallbackTimer) {
-                clearTimeout(fallbackTimer);
-            }
-            pageBlurred = false;
+            const schemeType = link.getAttribute('data-scheme-type') || 'unknown';
+            const url = link.getAttribute('href') || '';
             
-            // ページ離脱（blur）を検知
+            trackLinkClickAsync(schemeType, url);
+            const resetLoading = showLoadingState(link);
+            
+            let fallbackTimer = setTimeout(function() {
+                // LINE アプリが起動しなかった場合のフォールバック
+                if (document.hasFocus()) {
+                    console.warn('LINE アプリが起動しなかった可能性があります');
+                    showFallbackAlert(link);
+                }
+                resetLoading();
+                fallbackTimer = null;
+            }, FALLBACK_TIMEOUT);
+            
             const handleBlur = function() {
-                pageBlurred = true;
                 if (fallbackTimer) {
                     clearTimeout(fallbackTimer);
                     fallbackTimer = null;
                 }
+                resetLoading();
                 window.removeEventListener('blur', handleBlur);
             };
             
-            window.addEventListener('blur', handleBlur);
-            
-            // 一定時間後にフォールバック処理を実行
-            fallbackTimer = setTimeout(function() {
-                window.removeEventListener('blur', handleBlur);
-                
-                // ページがまだアクティブな場合（LINE アプリが起動しなかった可能性）
-                if (!pageBlurred && document.hasFocus()) {
-                    console.warn('LINE アプリが起動しなかった可能性があります');
-                    showFallbackAlert(link);
-                }
-                
-                fallbackTimer = null;
-            }, FALLBACK_TIMEOUT);
+            window.addEventListener('blur', handleBlur, { once: true });
         });
     });
 }
